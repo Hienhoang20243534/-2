@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CPU Data Path - OOP Interaction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .logic-line { width: 2px; height: 24px; background: #94a3b8; }
+        .horizontal-line { height: 2px; background: #94a3b8; width: 280px; }
+    </style>
+</head>
+<body class="bg-slate-50 min-h-screen p-8 text-slate-800 flex flex-col items-center">
+
+    <div class="max-w-4xl w-full bg-white shadow-xl rounded-2xl overflow-hidden border border-slate-200">
+        <header class="bg-blue-600 p-8 text-center">
+            <h1 class="text-3xl font-extrabold text-white mb-2">CPU Data Path 시각화</h1>
+            <p class="text-blue-100 font-medium">과제 2: OOP 설계 기반 인터랙티브 웹앱 구현</p>
+        </header>
+
+        <section class="p-10 flex flex-col items-center border-b border-slate-100">
+            <div class="border-2 border-dashed border-slate-300 p-2 rounded-lg text-xs text-slate-500 mb-2">
+                &lt;&lt;Abstract&gt;&gt; ComponentADT
+            </div>
+            
+            <div class="logic-line"></div>
+
+            <div id="card-Component" onclick="triggerPolymorphism('Component')" 
+                 class="w-72 p-5 bg-blue-50 border-2 border-blue-400 rounded-xl cursor-pointer transition-transform hover:scale-105 text-center">
+                <span class="block font-bold text-blue-900 text-lg">Component (Base)</span>
+                <p class="text-sm mt-1 text-blue-600 font-mono">execute()</p>
+            </div>
+
+            <div class="logic-line"></div>
+            <div class="horizontal-line"></div>
+
+            <div class="flex gap-16 mt-0">
+                <div class="flex flex-col items-center">
+                    <div class="logic-line"></div>
+                    <div id="card-ALU" onclick="triggerPolymorphism('ALU')" 
+                         class="w-56 p-5 bg-emerald-50 border-2 border-emerald-400 rounded-xl cursor-pointer transition-transform hover:scale-105 text-center">
+                        <span class="block font-bold text-emerald-900 text-lg">ALU (Sub)</span>
+                        <p class="text-sm mt-1 text-emerald-600 font-mono">execute()</p>
+                    </div>
+                </div>
+
+                <div class="flex flex-col items-center">
+                    <div class="logic-line"></div>
+                    <div id="card-MUX" onclick="triggerPolymorphism('MUX')" 
+                         class="w-56 p-5 bg-purple-50 border-2 border-purple-400 rounded-xl cursor-pointer transition-transform hover:scale-105 text-center">
+                        <span class="block font-bold text-purple-900 text-lg">MUX (Sub)</span>
+                        <p class="text-sm mt-1 text-purple-600 font-mono">execute()</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-slate-900 p-8 m-6 rounded-xl">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+                <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                <span class="ml-2 text-slate-400 font-mono text-xs tracking-widest">TERMINAL OUTPUT</span>
+            </div>
+            <div id="display-area" class="text-slate-300 font-mono text-lg min-h-[60px]">
+                클래스 카드를 클릭하여 다형성(Polymorphism) 결과를 확인하세요.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const systemLogic = {
+            Component: {
+                color: "text-blue-400",
+                run: () => "Component.execute() -> 기본 신호 전달 및 대기 중..."
+            },
+            ALU: {
+                color: "text-emerald-400",
+                run: () => {
+                    const a = Math.floor(Math.random() * 50);
+                    const b = Math.floor(Math.random() * 50);
+                    return `ALU.execute() -> 연산 완료: ${a} + ${b} = ${a + b}`;
+                }
+            },
+            MUX: {
+                color: "text-purple-400",
+                run: () => {
+                    const signal = Math.random() > 0.5 ? 1 : 0;
+                    const path = signal === 0 ? "A" : "B";
+                    return `MUX.execute() -> 제어 신호 ${signal} 수신: 데이터 '${path}' 출력`;
+                }
+            }
+        };
+
+        function triggerPolymorphism(className) {
+            const display = document.getElementById('display-area');
+            
+            document.querySelectorAll('[id^="card-"]').forEach(el => {
+                el.classList.remove('ring-4', 'ring-offset-2');
+            });
+
+            const activeCard = document.getElementById('card-' + className);
+            if (className === 'Component') activeCard.classList.add('ring-4', 'ring-blue-400', 'ring-offset-2');
+            if (className === 'ALU') activeCard.classList.add('ring-4', 'ring-emerald-400', 'ring-offset-2');
+            if (className === 'MUX') activeCard.classList.add('ring-4', 'ring-purple-400', 'ring-offset-2');
+
+            const logic = systemLogic[className];
+            display.innerHTML = `<span class="${logic.color} font-bold">> ${logic.run()}</span>`;
+        }
+    </script>
+</body>
+</html>
